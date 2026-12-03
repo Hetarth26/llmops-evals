@@ -84,6 +84,7 @@ Check that CI runs the same inputs as your local setup, not just the same code.
 One test can't catch everything. With the quiz bank missing, test_decline_unknown_subjects would still pass, because the bot refuses everything. The science and geography tests (and the release eval) are what expose the bug. Coverage comes from testing both the "should answer" and "should refuse" paths.
 
 Next steps
+
 Make read_file_into_string() raise instead of print, so a missing quiz bank fails the build straight away
 Add model-graded evals for the other categories (Science, Art) and for refusals, alongside the existing keyword tests
 Add an Art keyword test to test_assistant.py (only Science and Geography are covered today)
