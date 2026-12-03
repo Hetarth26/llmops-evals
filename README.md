@@ -1,6 +1,4 @@
 
-Automated Testing for LLMOps
-
 LLM Ops: Model-Graded Evals in CI
 
 Automated tests for an LLM-powered quiz assistant. One LLM checks another LLM's output, and the checks run on every push through CircleCI.
@@ -27,7 +25,14 @@ test_model_graded_eval_should_fail	Feeds the eval a non-quiz reply. The eval ret
 
 The second test is meant to fail. It shows what a blocked release looks like in CI. A correct run ends with 1 passed, 1 failed.
 
-test_assistant.py holds rule-based checks on the assistant's output.
+test_assistant.py holds faster, rule-based checks. These are plain keyword assertions with no second LLM involved:
+
+Test	Prompt	Passes if the answer contains
+test_science_quiz	"Generate a quiz about science."	Any of davinci, telescope, physics, curie
+test_geography_quiz	"Generate a quiz about geography."	Any of paris, france, louvre
+test_decline_unknown_subjects	"Generate a quiz about Rome"	I'm sorry (the bot should refuse topics outside the quiz bank)
+
+The two layers work together. The rule-based tests are cheap and check that the content comes from the quiz bank. The model-graded evals check things keywords can't, like whether the output is actually a well-formed quiz.
 
 How it runs in CI
 The notebook pushes app.py, the test files, quiz_bank.txt and the CircleCI config to a new branch with the GitHub API (push_files in utils.py).
@@ -76,7 +81,10 @@ Takeaways:
 Swallowed exceptions turn missing-file bugs into misleading behaviour bugs. A missing quiz bank should fail loudly.
 Model-graded evals catch problems that unit tests miss. Here, nothing errored, but the output was wrong.
 Check that CI runs the same inputs as your local setup, not just the same code.
+One test can't catch everything. With the quiz bank missing, test_decline_unknown_subjects would still pass, because the bot refuses everything. The science and geography tests (and the release eval) are what expose the bug. Coverage comes from testing both the "should answer" and "should refuse" paths.
+
 Next steps
 Make read_file_into_string() raise instead of print, so a missing quiz bank fails the build straight away
-Add evals for the other categories (Science, Art) and for requests that should be refused
+Add model-graded evals for the other categories (Science, Art) and for refusals, alongside the existing keyword tests
+Add an Art keyword test to test_assistant.py (only Science and Geography are covered today)
 Track eval pass rates across model versions, to catch regressions when switching models
